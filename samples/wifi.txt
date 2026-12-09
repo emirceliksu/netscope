@@ -1,0 +1,8 @@
+Kurum-WiFi:B4\:FB\:E4\:AA\:01\:01:6:2437 MHz:88:WPA2 802.1X
+Kurum-WiFi:B4\:FB\:E4\:AA\:01\:02:36:5180 MHz:74:WPA2 802.1X
+Kurum-Misafir:B4\:FB\:E4\:AA\:02\:01:11:2462 MHz:70:WPA2
+Kurum-WiFi:DC\:A6\:32\:0A\:0B\:99:6:2437 MHz:64:--
+Uretim-Eski:00\:1B\:A9\:77\:88\:01:3:2422 MHz:52:WEP
+Kamera-AP:EC\:71\:DB\:90\:30\:AA:1:2412 MHz:58:WPA1 WPA2
+Komsu-Ofis:AA\:BB\:CC\:00\:11\:22:1:2412 MHz:41:WPA2
+Printer-Direct:00\:1B\:A9\:44\:55\:31:9:2452 MHz:35:--
