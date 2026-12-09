@@ -15,6 +15,7 @@ ADVICE: list[tuple[str, str]] = [
     (r"RDP", "RDP'yi VPN/ağ geçidi arkasına alın, NLA ve 2FA zorunlu kılın."),
     (r"rogue|envanterde olmayan", "Cihazı doğrulayın; yetkisizse switch portunu kapatın ve 802.1X/port security uygulayın."),
     (r"MAC adresi değişti|ARP", "Switch'te Dynamic ARP Inspection ve port security açın; şüpheli cihazı izole edin."),
+    (r"TKIP", "WPA2-AES (CCMP) ya da WPA3'e geçin; eski cihazları ayrı bir izole ağa alın."),
     (r"WEP", "WPA3 ya da WPA2-Enterprise'a geçin; WEP cihazları ayrı bir izole ağa alın."),
     (r"evil twin", "AP'yi bulup devre dışı bırakın; WIDS/WIPS ve 802.1X sertifika doğrulaması kullanın."),
     (r"Şifresiz \(açık\)", "En az WPA2/WPA3 etkinleştirin; misafir ağı ayrı VLAN'da tutun."),
