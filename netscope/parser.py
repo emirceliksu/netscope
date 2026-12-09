@@ -10,6 +10,10 @@ def parse_file(path: str) -> Scan:
     return parse_xml(ET.parse(path).getroot())
 
 
+def parse_string(text: str) -> Scan:
+    return parse_xml(ET.fromstring(text))
+
+
 def parse_xml(root: ET.Element) -> Scan:
     start = root.get("start")
     started, when = "", None
