@@ -4,7 +4,7 @@ from __future__ import annotations
 import socket
 import ssl
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from .model import Scan
 from .risk import Finding
@@ -37,8 +37,8 @@ def check(ip: str, port: int, hostname: str = "", timeout: float = 5.0) -> Resul
         with socket.create_connection((ip, port), timeout=timeout) as raw, ctx.wrap_socket(raw, server_hostname=server_name or ip) as s:
             r.version, r.cipher = s.version() or "", (s.cipher() or ("",))[0]
             cert = s.getpeercert()
-            end = datetime.fromtimestamp(ssl.cert_time_to_seconds(cert["notAfter"]), timezone.utc)
-            r.days_left = (end - datetime.now(timezone.utc)).days
+            end = datetime.fromtimestamp(ssl.cert_time_to_seconds(cert["notAfter"]), UTC)
+            r.days_left = (end - datetime.now(UTC)).days
             r.subject, r.issuer = _name(cert.get("subject", ())), _name(cert.get("issuer", ()))
         return r
     except ssl.SSLCertVerificationError as exc:
@@ -64,8 +64,14 @@ def targets(scan: Scan) -> list[tuple[str, int, str]]:
 
 def findings(results: list[Result], hostnames: dict[str, str] | None = None) -> list[Finding]:
     out: list[Finding] = []
+
+    def add_for(r: Result, sev: str, msg: str) -> None:
+        out.append(Finding(r.ip, (hostnames or {}).get(r.ip, ""), r.port, sev, msg, "tls", ref=REF))
+
     for r in results:
-        add = lambda sev, msg: out.append(Finding(r.ip, (hostnames or {}).get(r.ip, ""), r.port, sev, msg, "tls", ref=REF))  # noqa: E731
+        def add(sev: str, msg: str, r: Result = r) -> None:
+            add_for(r, sev, msg)
+
         if r.error == "expired" or (r.days_left is not None and r.days_left < 0):
             add("high", "TLS sertifikasının süresi dolmuş")
         elif r.error == "self-signed":

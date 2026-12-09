@@ -58,7 +58,7 @@ class NotifyTests(unittest.TestCase):
     def test_only_new_events_notify(self):
         (a, fa), (b, fb) = scan(4), scan(5)
         ch = compare(a, b, fa, fb)
-        self.assertTrue(any("9090" in l for l in relevant(ch, fb)))
+        self.assertTrue(any("9090" in line for line in relevant(ch, fb)))
         same = compare(b, b, fb, fb)
         self.assertEqual(relevant(same, fb), [])
 
