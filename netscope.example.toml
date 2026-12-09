@@ -23,3 +23,57 @@ ref = "CIS 12.2"
 [ignore]
 # Bilinçli olarak kabul edilen riskler ("ip:port")
 findings = ["10.20.10.2:80"]
+
+# --- Bölgeler: hangi alt ağda hangi cihaz türleri olabilir -----------------
+# Türler: sunucu, iş istasyonu, kamera, yazıcı, ağ cihazı, depolama, IoT/SBC
+[zones."10.20.10.0/24"]
+name = "Sunucular"
+allow = ["sunucu", "ağ cihazı", "depolama"]
+
+[zones."10.20.30.0/24"]
+name = "Kameralar"
+allow = ["kamera"]
+
+# --- Segmentasyon testi: `site --vantage guest=...xml` ile birlikte -------
+# Misafir VLAN'ından sunuculara erişim olmamalı
+[[segmentation.deny]]
+from = "guest"
+to = "10.20.10.0/24"
+
+[[segmentation.deny]]
+from = "guest"
+to = "10.20.30.0/24"
+ports = [80, 554]          # boş bırakılırsa tüm portlar
+
+# --- SLA hedefleri (gün) ----------------------------------------------------
+[sla]
+critical = 7
+high = 30
+medium = 90
+low = 180
+
+# --- Wi-Fi ------------------------------------------------------------------
+[wifi]
+corporate_ssids = ["Kurum-WiFi", "Kurum-Misafir"]
+
+# --- Eklentiler: klasördeki *.py dosyaları çalıştırılır (yalnızca kendi kodunuz!) ---
+[plugins]
+dir = "examples/plugins"
+
+# --- E-posta alan adı denetimi: `site --mail-domain example.com` ----------------
+[mail]
+domains = ["example.com"]
+
+# --- Bildirimler (`site --notify`). Parola/token dosyaya yazılmaz, ortam değişkeninden okunur. ---
+# [notify]
+# min_severity = "high"
+# webhook_url = "https://hooks.slack.com/services/XXX"   # Slack/Teams
+# kind = "slack"                                          # slack | teams | generic
+# telegram_token_env = "TELEGRAM_BOT_TOKEN"
+# telegram_chat = "123456789"
+# smtp_host = "smtp.example.com"
+# smtp_port = 587
+# smtp_user = "netscope@example.com"
+# smtp_password_env = "NETSCOPE_SMTP_PASSWORD"
+# mail_from = "netscope@example.com"
+# mail_to = ["guvenlik@example.com"]

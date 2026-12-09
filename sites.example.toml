@@ -1,0 +1,13 @@
+# `netscope sites sites.toml -o report-sites` ile her lokasyon için ayrı rapor + toplu pano üretir.
+# Yollar bu dosyanın klasörüne göredir.
+[org]
+name = "Örnek Grup"
+
+[[site]]
+name = "Ankara Merkez"
+db = "scans/ankara.db"
+config = "netscope.toml"        # isteğe bağlı: lokasyona özel yapılandırma
+
+[[site]]
+name = "İstanbul Şube"
+db = "scans/istanbul.db"
