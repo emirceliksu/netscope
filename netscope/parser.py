@@ -12,10 +12,11 @@ def parse_file(path: str) -> Scan:
 
 def parse_xml(root: ET.Element) -> Scan:
     start = root.get("start")
-    started = ""
+    started, when = "", None
     if start and start.isdigit():
-        started = datetime.fromtimestamp(int(start), timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    scan = Scan(started=started, command=root.get("args", ""))
+        when = datetime.fromtimestamp(int(start), timezone.utc).replace(tzinfo=None)
+        started = when.strftime("%Y-%m-%d %H:%M UTC")
+    scan = Scan(started=started, when=when, command=root.get("args", ""))
 
     for node in root.findall("host"):
         status = node.find("status")

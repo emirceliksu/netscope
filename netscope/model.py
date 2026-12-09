@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime
 
 
 @dataclass
@@ -42,6 +43,7 @@ class Host:
 @dataclass
 class Scan:
     started: str = ""
+    when: datetime | None = None
     command: str = ""
     hosts: list[Host] = field(default_factory=list)
 

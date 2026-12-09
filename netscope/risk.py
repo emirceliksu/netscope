@@ -50,7 +50,7 @@ def port_findings(hosts: list[Host], rules: dict | None = None) -> list[Finding]
     return found
 
 
-def assess(hosts: list[Host], rules: dict | None = None) -> list[Finding]:
+def assess(hosts: list[Host], rules: dict | None = None, now=None) -> list[Finding]:
     """Tüm kaynaklardan bulguları toplar ve önem sırasına dizer."""
     from .checks import script_findings
     from .vulns import cve_findings
@@ -58,7 +58,7 @@ def assess(hosts: list[Host], rules: dict | None = None) -> list[Finding]:
     found = port_findings(hosts, rules)
     for h in hosts:
         found += cve_findings(h)
-        found += script_findings(h)
+        found += script_findings(h, now)
     found.sort(key=lambda f: (ORDER[f.severity], -f.cvss, f.ip, f.port))
     return found
 
