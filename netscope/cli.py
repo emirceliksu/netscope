@@ -26,6 +26,28 @@ def _kv(items: list[str]) -> dict[str, str]:
     return out
 
 
+def _add_report_args(p: argparse.ArgumentParser) -> None:
+    """`site` ve `serve` komutlarının paylaştığı rapor seçenekleri."""
+    p.add_argument("--pcap", help="trafik analizi için .pcap/.pcapng")
+    p.add_argument("--wifi", help="nmcli çıktısı dosyası, ya da 'live'")
+    p.add_argument("--corporate-ssid", action="append", default=[], help="kurumsal SSID (tekrarlanabilir)")
+    p.add_argument("--baseline", help="onaylı envanter JSON'u")
+    p.add_argument("--enrich", action="store_true", help="CISA KEV ve EPSS verisini internetten al")
+    p.add_argument("--kev-file", help="çevrimdışı KEV JSON'u")
+    p.add_argument("--epss-file", help="çevrimdışı EPSS JSON'u")
+    p.add_argument("--plugins", help="eklenti klasörü")
+    p.add_argument("--mail-domain", action="append", default=[], help="SPF/DKIM/DMARC denetlenecek alan adı (DNS sorgusu yapar)")
+    p.add_argument("--tls", action="store_true", help="keşfedilen TLS uçlarına canlı bağlanıp sertifikayı denetle")
+    p.add_argument("--vantage", action="append", default=[], metavar="AD=XML", help="farklı VLAN'dan alınmış tarama (segmentasyon testi)")
+
+
+def _options(args, cfg, out: str, db: str | None, xml: str | None = None, against: str | None = None) -> ReportOptions:
+    enrich_mode = "online" if args.enrich else ("file" if (args.kev_file or args.epss_file) else "off")
+    return ReportOptions(out=out, xml=xml, against=against, db=db, pcap=args.pcap, wifi=args.wifi, corporate_ssids=args.corporate_ssid,
+                         baseline=args.baseline, enrich=enrich_mode, kev_file=args.kev_file, epss_file=args.epss_file, plugins_dir=args.plugins,
+                         mail_domains=args.mail_domain, tls=args.tls, vantages=_kv(args.vantage), cfg=cfg)
+
+
 def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="netscope", description="Ağ keşfi, zafiyet takibi, trafik ve Wi-Fi analizi; görsel rapor sitesi üretir.")
     ap.add_argument("--version", action="version", version=__version__)
@@ -54,17 +76,7 @@ def _parser() -> argparse.ArgumentParser:
     st.add_argument("xml", nargs="?", help="tarama XML'i (verilmezse --db içindeki son tarama)")
     st.add_argument("--against", help="karşılaştırılacak önceki tarama XML'i")
     st.add_argument("--db", help="geçmiş veritabanı (trend ve SLA sayfaları için)")
-    st.add_argument("--pcap", help="trafik analizi için .pcap/.pcapng")
-    st.add_argument("--wifi", help="nmcli çıktısı dosyası, ya da 'live'")
-    st.add_argument("--corporate-ssid", action="append", default=[], help="kurumsal SSID (tekrarlanabilir)")
-    st.add_argument("--baseline", help="onaylı envanter JSON'u")
-    st.add_argument("--enrich", action="store_true", help="CISA KEV ve EPSS verisini internetten al")
-    st.add_argument("--kev-file", help="çevrimdışı KEV JSON'u")
-    st.add_argument("--epss-file", help="çevrimdışı EPSS JSON'u")
-    st.add_argument("--plugins", help="eklenti klasörü")
-    st.add_argument("--mail-domain", action="append", default=[], help="SPF/DKIM/DMARC denetlenecek alan adı (DNS sorgusu yapar)")
-    st.add_argument("--tls", action="store_true", help="keşfedilen TLS uçlarına canlı bağlanıp sertifikayı denetle")
-    st.add_argument("--vantage", action="append", default=[], metavar="AD=XML", help="farklı VLAN'dan alınmış tarama (segmentasyon testi)")
+    _add_report_args(st)
     st.add_argument("--notify", action="store_true", help="yapılandırılmış kanallara bildirim gönder")
     st.add_argument("--pdf", help="ek olarak PDF üret")
     st.add_argument("-o", "--out", default="report")
@@ -81,6 +93,7 @@ def _parser() -> argparse.ArgumentParser:
     sv.add_argument("--port", type=int, default=8765)
     sv.add_argument("--target", default="", help="arayüzde varsayılan hedef")
     sv.add_argument("--allow-remote", action="store_true", help="127.0.0.1 dışına bağlanmaya izin ver (önerilmez)")
+    _add_report_args(sv)
 
     pf = sub.add_parser("pdf", help="üretilmiş rapor klasöründen PDF oluştur")
     pf.add_argument("site_dir")
@@ -160,11 +173,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{r.started:22}{r.hosts:>6}{r.open_ports:>6}{r.critical:>6}{r.high:>5}{r.medium:>6}{r.risk:>6}  {r.grade}")
 
     elif args.cmd == "site":
-        enrich_mode = "online" if args.enrich else ("file" if (args.kev_file or args.epss_file) else "off")
-        opts = ReportOptions(out=args.out, xml=args.xml, against=args.against, db=args.db, pcap=args.pcap, wifi=args.wifi,
-                             corporate_ssids=args.corporate_ssid, baseline=args.baseline, enrich=enrich_mode, kev_file=args.kev_file,
-                             epss_file=args.epss_file, plugins_dir=args.plugins, mail_domains=args.mail_domain, tls=args.tls,
-                             vantages=_kv(args.vantage), cfg=cfg)
+        opts = _options(args, cfg, args.out, args.db, args.xml, args.against)
         res = build_report(opts)
         print(f"{len(res.files)} dosya yazıldı → {args.out}/index.html  ({len(res.found)} bulgu, not {grade(score(res.found))})")
         if args.pdf:
@@ -188,7 +197,7 @@ def main(argv: list[str] | None = None) -> int:
         from .serve import make_server
         if args.host not in ("127.0.0.1", "localhost", "::1") and not args.allow_remote:
             sys.exit("Panel tarama başlatabildiği için varsayılan olarak yalnızca localhost'a bağlanır. Bilerek açmak için --allow-remote verin.")
-        srv, ctx = make_server(ReportOptions(out=args.out, db=args.db, cfg=cfg), args.host, args.port, args.target)
+        srv, ctx = make_server(_options(args, cfg, args.out, args.db), args.host, args.port, args.target)
         print(f"Canlı panel: http://{args.host}:{srv.server_address[1]}/live.html   (Ctrl+C ile durdur)")
         try:
             srv.serve_forever()

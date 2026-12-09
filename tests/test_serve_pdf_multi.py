@@ -24,7 +24,7 @@ class ServeTests(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp()
         Store(self.d + "/h.db").add_file(str(S / "scan-1.xml"))
-        self.srv, self.ctx = make_server(ReportOptions(out=self.d + "/site", db=self.d + "/h.db", cfg=Config()), port=0,
+        self.srv, self.ctx = make_server(ReportOptions(out=self.d + "/site", db=self.d + "/h.db", pcap=str(S / "traffic.pcap"), cfg=Config()), port=0,
                                          scanner=fake_scan, scans_dir=self.d + "/scans")
         self.port = self.srv.server_address[1]
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
@@ -63,6 +63,8 @@ class ServeTests(unittest.TestCase):
         self.assertEqual(self.ctx.state.error, "")
         self.assertEqual(len(json.loads(self.req("/api/history")[1])), 2)
         self.assertIn("13 cihaz", self.req("/index.html")[1].decode())
+        # yeniden üretilen rapor başlangıçtaki seçenekleri (pcap) korumalı
+        self.assertEqual(self.req("/traffic.html")[0], 200)
 
 
 class PdfTests(unittest.TestCase):
