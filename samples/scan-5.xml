@@ -1,0 +1,128 @@
+<?xml version="1.0"?>
+<nmaprun scanner="nmap" args="nmap -sV -O --script vulners,ssl-cert,ssl-enum-ciphers,smb-security-mode,smb-vuln-ms17-010,ftp-anon 10.20.0.0/16" start="1764600000" version="7.95">
+<host><status state="up"/><address addr="10.20.10.1" addrtype="ipv4"/><address addr="B4:FB:E4:11:22:01" addrtype="mac" vendor="Ubiquiti"/>
+<hostnames><hostname name="fw-core.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="22"><state state="open"/><service name="ssh" product="OpenSSH" version="8.9"/>
+</port>
+<port protocol="tcp" portid="443"><state state="open"/><service name="https" product="nginx" version="1.24.0"/>
+<script id="ssl-cert" output="&#10;Subject: commonName=fw-core.lan&#10;Not valid before: 2024-12-20T10:00:00&#10;Not valid after:  2025-12-20T10:00:00"/>
+<script id="ssl-enum-ciphers" output="&#10;  TLSv1.2:&#10;    ciphers:&#10;      TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 - A&#10;    least strength: A"/>
+</port>
+</ports>
+<os><osmatch name="Linux 5.4" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.10.2" addrtype="ipv4"/><address addr="B4:FB:E4:11:22:02" addrtype="mac" vendor="Ubiquiti"/>
+<hostnames><hostname name="sw-core.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="22"><state state="open"/><service name="ssh" product="Dropbear sshd" version="2020.81"/>
+</port>
+<port protocol="tcp" portid="80"><state state="open"/><service name="http" product="" version=""/>
+</port>
+</ports>
+<os><osmatch name="Linux 4.19" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.10.10" addrtype="ipv4"/><address addr="00:50:56:AA:10:10" addrtype="mac" vendor="VMware"/>
+<hostnames><hostname name="srv-erp.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="22"><state state="open"/><service name="ssh" product="OpenSSH" version="8.9p1"/>
+<script id="vulners" output="&#10;  cpe:/a:openbsd:openssh:8.9p1:&#10;&#9;CVE-2023-38408&#9;9.8&#9;https://vulners.com/cve/CVE-2023-38408&#10;&#9;CVE-2023-48795&#9;5.9&#9;https://vulners.com/cve/CVE-2023-48795"/>
+</port>
+<port protocol="tcp" portid="443"><state state="open"/><service name="https" product="nginx" version="1.24.0"/>
+<script id="ssl-enum-ciphers" output="&#10;  TLSv1.2:&#10;    ciphers:&#10;      TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 - A&#10;    least strength: A"/>
+</port>
+<port protocol="tcp" portid="5432"><state state="open"/><service name="postgresql" product="PostgreSQL DB" version="14.9"/>
+</port>
+<port protocol="tcp" portid="9090"><state state="open"/><service name="zeus-admin" product="Zeus admin console" version=""/>
+</port>
+</ports>
+<os><osmatch name="Ubuntu 22.04" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.10.11" addrtype="ipv4"/><address addr="00:50:56:AA:10:11" addrtype="mac" vendor="VMware"/>
+<hostnames><hostname name="srv-backup.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="22"><state state="open"/><service name="ssh" product="OpenSSH" version="9.2p1"/>
+</port>
+<port protocol="tcp" portid="873"><state state="open"/><service name="rsync" product="" version=""/>
+</port>
+</ports>
+<os><osmatch name="Debian 12" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.10.12" addrtype="ipv4"/><address addr="00:50:56:AA:10:12" addrtype="mac" vendor="VMware"/>
+<hostnames><hostname name="srv-files.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="135"><state state="open"/><service name="msrpc" product="" version=""/>
+</port>
+<port protocol="tcp" portid="445"><state state="open"/><service name="microsoft-ds" product="" version=""/>
+</port>
+<port protocol="tcp" portid="3389"><state state="open"/><service name="ms-wbt-server" product="" version=""/>
+</port>
+</ports>
+<os><osmatch name="Windows Server 2019" accuracy="95"/></os>
+<hostscript><script id="smb-security-mode" output="&#10;  account_used: guest&#10;  authentication_level: user&#10;  challenge_response: supported&#10;  message_signing: disabled (dangerous, but default)"/></hostscript>
+</host>
+<host><status state="up"/><address addr="10.20.20.5" addrtype="ipv4"/><address addr="3C:52:82:5E:01:05" addrtype="mac" vendor="HP"/>
+<hostnames><hostname name="pc-uretim-01.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="445"><state state="open"/><service name="microsoft-ds" product="" version=""/>
+</port>
+<port protocol="tcp" portid="3389"><state state="open"/><service name="ms-wbt-server" product="" version=""/>
+</port>
+</ports>
+<os><osmatch name="Windows 10" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.20.6" addrtype="ipv4"/><address addr="3C:52:82:5E:01:06" addrtype="mac" vendor="HP"/>
+<hostnames><hostname name="pc-uretim-02.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="445"><state state="open"/><service name="microsoft-ds" product="" version=""/>
+</port>
+</ports>
+<os><osmatch name="Windows 10" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.20.30" addrtype="ipv4"/><address addr="00:1B:A9:44:55:30" addrtype="mac" vendor="Brother"/>
+<hostnames><hostname name="yazici-uretim.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="80"><state state="open"/><service name="http" product="Brother HL-L2350DW http config" version=""/>
+</port>
+<port protocol="tcp" portid="9100"><state state="open"/><service name="jetdirect" product="" version=""/>
+</port>
+</ports>
+</host>
+<host><status state="up"/><address addr="10.20.30.10" addrtype="ipv4"/><address addr="EC:71:DB:90:30:10" addrtype="mac" vendor="Hikvision"/>
+<hostnames><hostname name="kamera-01.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="80"><state state="open"/><service name="http" product="Hikvision camera httpd" version=""/>
+<script id="vulners" output="&#10;  cpe:/a:hikvision:ds-2cd:&#10;&#9;CVE-2021-36260&#9;9.8&#9;https://vulners.com/cve/CVE-2021-36260"/>
+</port>
+<port protocol="tcp" portid="554"><state state="open"/><service name="rtsp" product="" version=""/>
+</port>
+<port protocol="tcp" portid="8000"><state state="open"/><service name="http-alt" product="" version=""/>
+</port>
+</ports>
+<os><osmatch name="Linux 3.10" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.30.20" addrtype="ipv4"/><address addr="24:5E:BE:12:30:20" addrtype="mac" vendor="QNAP"/>
+<hostnames><hostname name="nas-arsiv.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="22"><state state="open"/><service name="ssh" product="OpenSSH" version="7.9"/>
+<script id="vulners" output="&#10;  cpe:/a:openbsd:openssh:7.9:&#10;&#9;CVE-2019-6111&#9;5.9&#9;https://vulners.com/cve/CVE-2019-6111&#10;&#9;CVE-2021-41617&#9;7.0&#9;https://vulners.com/cve/CVE-2021-41617"/>
+</port>
+<port protocol="tcp" portid="22"><state state="open"/><service name="ssh" product="OpenSSH" version="8.4p1"/>
+</port>
+<port protocol="tcp" portid="445"><state state="open"/><service name="microsoft-ds" product="" version=""/>
+</port>
+<port protocol="tcp" portid="8080"><state state="open"/><service name="http-proxy" product="" version=""/>
+</port>
+</ports>
+<os><osmatch name="Linux 5.10" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.30.30" addrtype="ipv4"/><address addr="EC:71:DB:90:30:30" addrtype="mac" vendor="Hikvision"/>
+<hostnames><hostname name="kamera-03.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="80"><state state="open"/><service name="http" product="Hikvision camera httpd" version=""/>
+<script id="vulners" output="&#10;  cpe:/a:hikvision:ds-2cd:&#10;&#9;CVE-2021-36260&#9;9.8&#9;https://vulners.com/cve/CVE-2021-36260"/>
+</port>
+<port protocol="tcp" portid="554"><state state="open"/><service name="rtsp" product="" version=""/>
+</port>
+</ports>
+<os><osmatch name="Linux 3.10" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.20.40" addrtype="ipv4"/><address addr="DC:A6:32:0A:0B:40" addrtype="mac" vendor="Raspberry Pi"/>
+<hostnames><hostname name="pc-misafir.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="22"><state state="open"/><service name="ssh" product="OpenSSH" version="9.2p1"/>
+</port>
+<port protocol="tcp" portid="5900"><state state="open"/><service name="vnc" product="VNC" version="protocol 3.8"/>
+</port>
+</ports>
+<os><osmatch name="Linux 6.1" accuracy="95"/></os>
+</host>
+</nmaprun>
