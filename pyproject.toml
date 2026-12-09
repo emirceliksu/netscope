@@ -16,3 +16,11 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["netscope"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "B008", "UP038"]
