@@ -106,8 +106,26 @@ def to_xml(hosts, date):
     return "\n".join(o)
 
 
+def vantages(final):
+    """İki farklı VLAN'dan (misafir, kullanıcı) alınmış taramalar."""
+    import copy
+    keep = {"guest": {"10.20.20.30": [80], "10.20.10.10": [443], "10.20.30.10": [80]},
+            "users": {"10.20.10.10": [443], "10.20.10.12": [445], "10.20.10.1": [443], "10.20.30.20": [443]}}
+    out = {}
+    for name, rules in keep.items():
+        hosts = copy.deepcopy([h for h in final if h["ip"] in rules])
+        for h in hosts:
+            h["ports"] = [p for p in h["ports"] if p[0] in rules[h["ip"]]]
+            h["hs"] = {}
+        out[name] = hosts
+    return out
+
+
 if __name__ == "__main__":
     root = sys.argv[1] if len(sys.argv) > 1 else "samples"
+    snaps = snapshots()
+    for name, hosts in vantages(snaps[-1][1]).items():
+        open(f"{root}/vantage-{name}.xml", "w", encoding="utf-8").write(to_xml(hosts, "2025-12-01"))
     for i, (date, hosts) in enumerate(snapshots(), 1):
         open(f"{root}/scan-{i}.xml", "w", encoding="utf-8").write(to_xml(hosts, date))
         print(f"scan-{i}.xml  {date}  {len(hosts)} cihaz")

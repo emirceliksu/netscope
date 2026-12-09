@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<nmaprun scanner="nmap" args="nmap -sV -O --script vulners,ssl-cert,ssl-enum-ciphers,smb-security-mode,smb-vuln-ms17-010,ftp-anon 10.20.0.0/16" start="1764600000" version="7.95">
+<host><status state="up"/><address addr="10.20.10.1" addrtype="ipv4"/><address addr="B4:FB:E4:11:22:01" addrtype="mac" vendor="Ubiquiti"/>
+<hostnames><hostname name="fw-core.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="443"><state state="open"/><service name="https" product="nginx" version="1.24.0"/>
+<script id="ssl-cert" output="&#10;Subject: commonName=fw-core.lan&#10;Not valid before: 2024-12-20T10:00:00&#10;Not valid after:  2025-12-20T10:00:00"/>
+<script id="ssl-enum-ciphers" output="&#10;  TLSv1.2:&#10;    ciphers:&#10;      TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 - A&#10;    least strength: A"/>
+</port>
+</ports>
+<os><osmatch name="Linux 5.4" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.10.10" addrtype="ipv4"/><address addr="00:50:56:AA:10:10" addrtype="mac" vendor="VMware"/>
+<hostnames><hostname name="srv-erp.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="443"><state state="open"/><service name="https" product="nginx" version="1.24.0"/>
+<script id="ssl-enum-ciphers" output="&#10;  TLSv1.2:&#10;    ciphers:&#10;      TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 - A&#10;    least strength: A"/>
+</port>
+</ports>
+<os><osmatch name="Ubuntu 22.04" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.10.12" addrtype="ipv4"/><address addr="00:50:56:AA:10:12" addrtype="mac" vendor="VMware"/>
+<hostnames><hostname name="srv-files.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="445"><state state="open"/><service name="microsoft-ds" product="" version=""/>
+</port>
+</ports>
+<os><osmatch name="Windows Server 2019" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.30.20" addrtype="ipv4"/><address addr="24:5E:BE:12:30:20" addrtype="mac" vendor="QNAP"/>
+<hostnames><hostname name="nas-arsiv.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="443"><state state="open"/><service name="https" product="QNAP NAS httpd" version=""/>
+<script id="ssl-enum-ciphers" output="&#10;  TLSv1.0:&#10;    ciphers:&#10;      TLS_RSA_WITH_AES_128_CBC_SHA (rsa 2048) - A&#10;    least strength: C&#10;  TLSv1.2:&#10;    least strength: A"/>
+</port>
+</ports>
+<os><osmatch name="Linux 5.10" accuracy="95"/></os>
+</host>
+</nmaprun>
