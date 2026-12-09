@@ -64,12 +64,13 @@ def assess(hosts: list[Host], rules: dict | None = None, now=None) -> list[Findi
 
 
 def score(findings: list[Finding]) -> int:
-    """0-100 arası; yüksek olan daha riskli."""
-    return min(100, sum(WEIGHT[f.severity] for f in findings))
+    """0-100 arası; yüksek olan daha riskli. Ham toplam doygunluğa yumuşakça yaklaşır."""
+    raw = sum(WEIGHT[f.severity] for f in findings)
+    return round(100 * raw / (raw + 80))
 
 
 def grade(points: int) -> str:
-    for limit, letter in ((10, "A"), (25, "B"), (45, "C"), (70, "D")):
+    for limit, letter in ((10, "A"), (25, "B"), (45, "C"), (65, "D")):
         if points <= limit:
             return letter
     return "F"
