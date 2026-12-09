@@ -33,6 +33,8 @@ class Finding:
     cve: str = ""
     cvss: float = 0.0
     ref: str = ""
+    kev: bool = False       # CISA KEV listesinde (aktif sömürülüyor)
+    epss: float = 0.0       # önümüzdeki 30 günde sömürülme olasılığı (0-1)
 
     @property
     def key(self) -> tuple[str, int, str]:
