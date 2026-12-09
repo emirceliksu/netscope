@@ -1,0 +1,25 @@
+# netscope.toml olarak kopyalayıp düzenleyin.
+
+[org]
+name = "Örnek Mühendislik"
+
+[policy]
+# Onaylı envanter: `netscope baseline create scans/latest.xml` ile üretilir
+baseline = "scans/baseline.json"
+# Bu alt ağların dışında görünen cihazlar bulgu olur
+allowed_subnets = ["10.20.0.0/16"]
+
+# Port kurallarını kuruma göre değiştirin ya da ekleyin
+[rules.8080]
+severity = "medium"
+message = "Yönetim arayüzü HTTP üzerinden açık"
+ref = "CIS 4.1"
+
+[rules.1433]
+severity = "medium"
+message = "MSSQL yalnızca uygulama sunucusuna açık olmalı"
+ref = "CIS 12.2"
+
+[ignore]
+# Bilinçli olarak kabul edilen riskler ("ip:port")
+findings = ["10.20.10.2:80"]
