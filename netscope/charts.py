@@ -18,8 +18,8 @@ def host_severity(host: Host, findings: list[Finding]) -> str:
     return next((s for s in SEV[:4] if s in sev), "ok")
 
 
-def line_chart(labels: list[str], series: dict[str, list[float]], colors: dict[str, str], height: int = 220) -> str:
-    w, h, pl, pr, pt, pb = 760, height, 40, 16, 14, 28
+def line_chart(labels: list[str], series: dict[str, list[float]], colors: dict[str, str], height: int = 220, width: int = 760) -> str:
+    w, h, pl, pr, pt, pb = width, height, 40, 16, 14, 28
     top = max([1] + [v for vals in series.values() for v in vals])
     top = math.ceil(top / 20) * 20 if top > 10 else top
     n = max(len(labels) - 1, 1)

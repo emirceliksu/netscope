@@ -241,8 +241,8 @@ def build_trends(inp, nav):
     colors = {LABEL[s]: COLOR[s] for s in ("critical", "high", "medium", "low")}
     rows = "".join(f"<tr><td>{escape(r.started)}</td><td>{r.hosts}</td><td>{r.open_ports}</td><td>{r.critical}</td><td>{r.high}</td><td>{r.medium}</td><td>{r.risk}</td><td><b>{r.grade}</b></td></tr>" for r in reversed(h))
     body = f"""<h1>Zaman içinde değişim</h1><p class="sub">{len(h)} tarama kaydı.</p>
-<div class="grid2"><section><h2>Risk puanı</h2>{charts.line_chart(labels, {"Risk": [r.risk for r in h]}, {"Risk": "#4f8cff"}, 200)}</section>
-<section><h2>Cihaz sayısı</h2>{charts.line_chart(labels, {"Cihaz": [r.hosts for r in h]}, {"Cihaz": "#3ecf8e"}, 200)}</section></div>
+<div class="grid2"><section><h2>Risk puanı</h2>{charts.line_chart(labels, {"Risk": [r.risk for r in h]}, {"Risk": "#4f8cff"}, 200, 380)}</section>
+<section><h2>Cihaz sayısı</h2>{charts.line_chart(labels, {"Cihaz": [r.hosts for r in h]}, {"Cihaz": "#3ecf8e"}, 200, 380)}</section></div>
 <section style="margin-top:16px"><h2>Önem seviyesine göre bulgular</h2>{charts.line_chart(labels, sev_series, colors, 230)}{charts.legend([(k, 0, c) for k, c in colors.items()]).replace(' <b>0</b>', '')}</section>
 <section><h2>Tarama geçmişi</h2><table><tr><th>Tarih</th><th>Cihaz</th><th>Port</th><th>Kritik</th><th>Yüksek</th><th>Orta</th><th>Puan</th><th>Not</th></tr>{rows}</table></section>"""
     return page("Trend", "trends", body, inp, nav)
