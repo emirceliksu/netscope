@@ -8,7 +8,7 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 
-from . import charts
+from . import attack, charts, classify, enrich
 from .advice import for_message
 from .charts import COLOR, LABEL, SEV
 from .config import Config
@@ -18,7 +18,7 @@ from .risk import Finding, ORDER, assess, grade, score
 from .style import CSS
 
 CATEGORY = {"exposure": "Maruziyet", "vulnerability": "Zafiyet", "config": "Yapılandırma", "tls": "TLS",
-            "policy": "Politika", "traffic": "Trafik", "wifi": "Wi-Fi"}
+            "policy": "Politika", "traffic": "Trafik", "wifi": "Wi-Fi", "mail": "E-posta"}
 GRADE_COLOR = {"A": "#3ecf8e", "B": "#8fd14f", "C": "#f2b13b", "D": "#f2733b", "F": "#ff4d6d"}
 
 
@@ -32,6 +32,12 @@ class Inputs:
     cfg: Config = field(default_factory=Config)
     policy: list[Finding] = field(default_factory=list)
     wifi_findings: list[Finding] = field(default_factory=list)
+    extra: list[Finding] = field(default_factory=list)      # eklenti, TLS, e-posta denetimi bulguları
+    kev: set[str] = field(default_factory=set)
+    epss: dict[str, float] = field(default_factory=dict)
+    sla: object | None = None                              # sla.Summary
+    vantages: dict = field(default_factory=dict)           # ad -> Scan (segmentasyon testi)
+    tls_results: list = field(default_factory=list)
 
 
 def badge(sev: str) -> str:
@@ -51,9 +57,11 @@ def human(n: float) -> str:
 
 
 def collect(inp: Inputs) -> list[Finding]:
-    found = assess(inp.scan.hosts, inp.cfg.rules, inp.scan.when) + inp.policy + inp.wifi_findings
+    found = assess(inp.scan.hosts, inp.cfg.rules, inp.scan.when) + inp.policy + inp.wifi_findings + inp.extra
     if inp.traffic is not None:
         found += inp.traffic.findings
+    if inp.kev or inp.epss:
+        enrich.apply(found, inp.kev, inp.epss)
     found = [f for f in found if f"{f.ip}:{f.port}" not in inp.cfg.ignore]
     found.sort(key=lambda f: (ORDER[f.severity], -f.cvss, f.ip, f.port))
     return found
@@ -82,10 +90,16 @@ def finding_table(found: list[Finding], inp: Inputs, root: str = "", advice: boo
             host = f'<a href="{root}hosts/{slug(f.ip)}.html">{escape(f.ip)}</a>'
         name = f' <span class="muted">{escape(f.hostname.split(".")[0])}</span>' if f.hostname else ""
         extra = f'<div class="adv">→ {escape(for_message(f.message))}</div>' if advice else ""
-        ref = f'<div class="ref">{escape(f.ref)}</div>' if f.ref else ""
+        tags = ""
+        if f.kev:
+            tags += ' <span class="pill kev" title="CISA Known Exploited Vulnerabilities listesinde">KEV</span>'
+        if f.epss:
+            tags += f' <span class="pill" title="30 günlük sömürülme olasılığı (EPSS)">EPSS %{f.epss * 100:.0f}</span>'
+        ids = ", ".join(t[0] for t in attack.techniques(f))
+        ref = f'<div class="ref">{escape(f.ref)}{" · ATT&amp;CK " + ids if ids else ""}</div>' if (f.ref or ids) else ""
         rows.append(f'<tr data-sev="{f.severity}"><td>{badge(f.severity)}</td><td><span class="pill">{CATEGORY.get(f.category, f.category)}</span></td>'
                     + (f"<td>{host}{name}</td>" if host_col else "")
-                    + f'<td>{f.port or ""}</td><td>{escape(f.message)}{extra}{ref}</td></tr>')
+                    + f'<td>{f.port or ""}</td><td>{escape(f.message)}{tags}{extra}{ref}</td></tr>')
     head = "<tr><th>Önem</th><th>Tür</th>" + ("<th>Cihaz</th>" if host_col else "") + "<th>Port</th><th>Bulgu</th></tr>"
     return f"<table>{head}{''.join(rows)}</table>"
 
@@ -148,12 +162,16 @@ def build_network(inp, found, nav):
     hosts = inp.scan.hosts
     rows = "".join(
         f'<tr><td><span class="dot" style="background:{COLOR[charts.host_severity(h, found)]}"></span><a href="hosts/{slug(h.ip)}.html">{escape(h.ip)}</a></td>'
-        f'<td>{escape(h.hostname.split(".")[0])}</td><td>{escape(h.vendor)}</td><td>{escape(h.os)}</td><td>{"".join(f"<code>{p.number}</code>" for p in h.open_ports)}</td></tr>'
+        f'<td>{escape(h.hostname.split(".")[0])}</td><td><span class="pill">{classify.classify(h)}</span></td><td>{escape(h.vendor)}</td><td>{escape(h.os)}</td><td>{"".join(f"<code>{p.number}</code>" for p in h.open_ports)}</td></tr>'
         for h in hosts)
+    types = Counter(classify.classify(h) for h in hosts)
+    palette = ["#4f8cff", "#3ecf8e", "#f2b13b", "#f2733b", "#b08cff", "#5aa9f6", "#ff4d6d", "#8b96a5"]
+    titems = [(k, v, palette[i % 8]) for i, (k, v) in enumerate(types.most_common())]
     leg = charts.legend([(LABEL[s], 0, COLOR[s]) for s in ("ok", "low", "medium", "high", "critical")]).replace(" <b>0</b>", "")
     body = f"""<h1>Ağ haritası ve envanter</h1><p class="sub">Düğüm rengi en yüksek bulgu seviyesini gösterir. Düğüme tıklayarak cihaz sayfasına gidin.</p>
 <section>{charts.netmap(inp.scan, found, lambda ip: f"hosts/{slug(ip)}.html")}{leg}</section>
-<section><h2>Cihaz envanteri</h2><table><tr><th>IP</th><th>Ad</th><th>Üretici</th><th>İşletim sistemi</th><th>Açık portlar</th></tr>{rows}</table></section>"""
+<section><h2>Cihaz türleri</h2><div class="row">{charts.donut(titems, str(len(hosts)))}{charts.legend(titems)}</div></section>
+<section><h2>Cihaz envanteri</h2><table><tr><th>IP</th><th>Ad</th><th>Tür</th><th>Üretici</th><th>İşletim sistemi</th><th>Açık portlar</th></tr>{rows}</table></section>"""
     return page("Ağ", "network", body, inp, nav)
 
 
@@ -248,6 +266,65 @@ def build_trends(inp, nav):
     return page("Trend", "trends", body, inp, nav)
 
 
+def build_mitre(inp, found, nav):
+    m = attack.matrix(found)
+    cols = ""
+    for tac in attack.TACTICS:
+        cells = "".join(
+            f'<div class="tech"><b>{tid}</b> {escape(name)}<span class="pill">{n}</span></div>'
+            for (tid, name), n in sorted(m.get(tac, {}).items(), key=lambda kv: -kv[1])
+        ) or '<p class="muted">—</p>'
+        cols += f'<div class="tcol"><h3>{tac}</h3>{cells}</div>'
+    body = f"""<h1>MITRE ATT&amp;CK görünümü</h1><p class="sub">Bulgular, saldırganın kullanabileceği tekniklere eşlenir. Sayı, o tekniğe bağlanan bulgu adedidir. Eşleme yol göstericidir.</p>
+<section><div class="matrix">{cols}</div></section>"""
+    return page("ATT&CK", "mitre", body, inp, nav)
+
+
+def build_sla(inp, found, nav):
+    s = inp.sla
+    sev_rows = ""
+    for sev in ("critical", "high", "medium", "low"):
+        mttr = s.mttr(sev)
+        sev_rows += (f'<tr><td>{badge(sev)}</td><td>{s.targets[sev]} gün</td><td>{s.open_count(sev)}</td>'
+                     f'<td>{sum(x.finding.severity == sev for x in s.resolved())}</td><td>{f"{mttr:.0f} gün" if mttr is not None else "—"}</td></tr>')
+    br = "".join(f'<tr><td>{badge(x.finding.severity)}</td><td>{escape(x.finding.ip)}</td><td>{escape(x.finding.message)}</td>'
+                 f'<td>{x.age(s.now)} gün</td><td>{s.targets[x.finding.severity]} gün</td></tr>' for x in s.breaches()) \
+        or '<tr><td colspan="5" class="muted">SLA ihlali yok.</td></tr>'
+    body = f"""<h1>Düzeltme süreleri (SLA)</h1><p class="sub">Her bulgunun ilk görüldüğü taramadan bugüne yaşı. MTTR: bulguların ortalama kapanma süresi.</p>
+<div class="cards"><div class="card"><span>Açık bulgu</span><b>{len(s.open())}</b></div><div class="card"><span>Kapanan</span><b style="color:#3ecf8e">{len(s.resolved())}</b></div>
+<div class="card"><span>SLA ihlali</span><b style="color:{COLOR['critical'] if s.breaches() else '#3ecf8e'}">{len(s.breaches())}</b></div></div>
+<section><h2>Önem seviyesine göre</h2><table><tr><th>Önem</th><th>Hedef süre</th><th>Açık</th><th>Kapanan</th><th>Ort. kapanma</th></tr>{sev_rows}</table></section>
+<section><h2>SLA'yı aşan açık bulgular</h2><table><tr><th>Önem</th><th>Cihaz</th><th>Bulgu</th><th>Yaş</th><th>Hedef</th></tr>{br}</table></section>"""
+    return page("SLA", "sla", body, inp, nav)
+
+
+def build_segments(inp, found, nav):
+    from .segmentation import reachability
+    m = reachability(inp.vantages)
+    head = "".join(f"<th>{escape(sn)}</th>" for sn in m.subnets)
+    rows = ""
+    for v in m.vantages:
+        cells = "".join(
+            f'<td style="text-align:center">{"<span class=pill>—</span>" if not m.cells[(v, sn)] else f"<b>{m.cells[(v, sn)]}</b> port"}</td>' for sn in m.subnets)
+        rows += f"<tr><td><b>{escape(v)}</b> VLAN'ından</td>{cells}</tr>"
+    seg = [f for f in found if "segmentasyon" in f.message.lower() or "bölgesinde" in f.message]
+    body = f"""<h1>Ağ bölümleme (segmentasyon)</h1><p class="sub">Farklı VLAN'lardan alınan taramalarda hangi alt ağların erişilebilir olduğu ve ihlaller.</p>
+<section><h2>Erişilebilirlik matrisi</h2><table><tr><th>Başlangıç</th>{head}</tr>{rows}</table></section>
+<section><h2>İhlaller ({len(seg)})</h2>{finding_table(seg, inp)}</section>"""
+    return page("Segmentasyon", "segments", body, inp, nav)
+
+
+def build_tls(inp, found, nav):
+    rows = "".join(
+        f'<tr><td>{escape(r.ip)}:{r.port}</td><td>{escape(r.version or "—")}</td><td>{escape(r.subject or "—")}</td><td>{escape(r.issuer or "—")}</td>'
+        f'<td>{"—" if r.days_left is None else str(r.days_left) + " gün"}</td><td>{escape(r.error or "geçerli")}</td></tr>' for r in inp.tls_results)
+    tls = [f for f in found if f.category == "tls"]
+    body = f"""<h1>TLS sertifikaları</h1><p class="sub">Canlı bağlantıyla doğrulanan sertifika ve protokol bilgisi.</p>
+<section><h2>Uç noktalar</h2><table><tr><th>Adres</th><th>Protokol</th><th>Konu</th><th>Veren</th><th>Kalan</th><th>Durum</th></tr>{rows}</table></section>
+<section><h2>Bulgular</h2>{finding_table(tls, inp)}</section>"""
+    return page("TLS", "tls", body, inp, nav)
+
+
 def build(out_dir: str, inp: Inputs) -> list[str]:
     out = Path(out_dir)
     (out / "assets").mkdir(parents=True, exist_ok=True)
@@ -260,6 +337,13 @@ def build(out_dir: str, inp: Inputs) -> list[str]:
         nav.append(("traffic", "traffic.html", "Trafik"))
     if inp.aps:
         nav.append(("wifi", "wifi.html", "Wi-Fi"))
+    if inp.tls_results:
+        nav.append(("tls", "tls.html", "TLS"))
+    if inp.vantages:
+        nav.append(("segments", "segments.html", "Segmentasyon"))
+    nav.append(("mitre", "mitre.html", "ATT&CK"))
+    if inp.sla is not None and inp.sla.lives:
+        nav.append(("sla", "sla.html", "SLA"))
     if len(inp.history) >= 2:
         nav.append(("trends", "trends.html", "Trend"))
 
@@ -269,6 +353,13 @@ def build(out_dir: str, inp: Inputs) -> list[str]:
         files["traffic.html"] = build_traffic(inp, nav)
     if inp.aps:
         files["wifi.html"] = build_wifi(inp, nav)
+    files["mitre.html"] = build_mitre(inp, found, nav)
+    if inp.tls_results:
+        files["tls.html"] = build_tls(inp, found, nav)
+    if inp.vantages:
+        files["segments.html"] = build_segments(inp, found, nav)
+    if inp.sla is not None and inp.sla.lives:
+        files["sla.html"] = build_sla(inp, found, nav)
     if len(inp.history) >= 2:
         files["trends.html"] = build_trends(inp, nav)
     for h in inp.scan.hosts:

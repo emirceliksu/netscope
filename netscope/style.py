@@ -50,6 +50,10 @@ ul.ch{list-style:none;margin:0;padding:0}ul.ch li{padding:5px 0}
 .filters button{background:#1b222c;color:var(--text);border:1px solid var(--line);border-radius:99px;padding:5px 13px;cursor:pointer;font:inherit;font-size:12px}
 .filters button.on{background:var(--acc);border-color:var(--acc)}
 .pill{display:inline-block;background:#222b38;border-radius:99px;padding:1px 9px;font-size:11px;color:var(--mut)}
+.pill.kev{background:#ff4d6d33;color:#ff4d6d;font-weight:700}
+.matrix{display:grid;grid-template-columns:repeat(6,minmax(150px,1fr));gap:10px;overflow-x:auto}
+.tcol h3{margin:0 0 8px;color:var(--text)}.tech{background:#1b222c;border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:6px;font-size:12px}
+.tech b{color:var(--acc);margin-right:4px}.tech .pill{float:right}
 footer{color:var(--mut);font-size:12px;text-align:center;margin-top:30px}
 @media(max-width:760px){.grid2{grid-template-columns:1fr}.hero{flex-direction:column;align-items:flex-start}}
 @media print{nav,.filters{display:none}body{background:#fff;color:#000}.card,section{border-color:#ccc;background:#fff;break-inside:avoid}.muted,.ref,.adv,th{color:#555}}
