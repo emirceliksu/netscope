@@ -11,6 +11,7 @@ class Port:
     service: str = ""
     product: str = ""
     version: str = ""
+    scripts: dict[str, str] = field(default_factory=dict)
 
     @property
     def label(self) -> str:
@@ -27,6 +28,7 @@ class Host:
     vendor: str = ""
     os: str = ""
     ports: list[Port] = field(default_factory=list)
+    host_scripts: dict[str, str] = field(default_factory=dict)
 
     @property
     def open_ports(self) -> list[Port]:

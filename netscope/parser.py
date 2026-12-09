@@ -56,6 +56,8 @@ def _parse_host(node: ET.Element) -> Host:
                 service=svc.get("name", "") if svc is not None else "",
                 product=svc.get("product", "") if svc is not None else "",
                 version=svc.get("version", "") if svc is not None else "",
+                scripts={s.get("id", ""): s.get("output", "") for s in p.findall("script")},
             )
         )
+    host.host_scripts = {s.get("id", ""): s.get("output", "") for s in node.findall("hostscript/script")}
     return host
