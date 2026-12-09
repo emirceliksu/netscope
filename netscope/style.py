@@ -56,5 +56,6 @@ ul.ch{list-style:none;margin:0;padding:0}ul.ch li{padding:5px 0}
 .tech b{color:var(--acc);margin-right:4px}.tech .pill{float:right}
 footer{color:var(--mut);font-size:12px;text-align:center;margin-top:30px}
 @media(max-width:760px){.grid2{grid-template-columns:1fr}.hero{flex-direction:column;align-items:flex-start}}
-@media print{nav,.filters{display:none}body{background:#fff;color:#000}.card,section{border-color:#ccc;background:#fff;break-inside:avoid}.muted,.ref,.adv,th{color:#555}}
+@media print{nav,.filters{display:none}body{background:#fff;color:#111}.card,section{border-color:#ccc;background:#fff;break-inside:avoid}.muted,.ref,.adv,th{color:#555}
+.track,.stkbar{background:#e6e9ee}code,.pill,.tech{background:#eef1f5;color:#222}.donut-t,.legend b,.subnet-t{fill:#111;color:#111}.subnet{fill:#fff}.grid{stroke:#ddd}.ax,.label{fill:#555}.edge{stroke:#b9c0cb}.node{stroke:#fff}pre{background:#f6f8fa;border-color:#ddd}h1,h2,h3{color:#111}td,th{border-color:#e3e6eb}a{color:#1f5fd1}}
 """
