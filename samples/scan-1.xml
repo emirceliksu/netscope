@@ -1,0 +1,90 @@
+<?xml version="1.0"?>
+<nmaprun scanner="nmap" args="nmap -sV -O 10.20.0.0/16" start="1762000000" version="7.95">
+<host><status state="up"/><address addr="10.20.10.1" addrtype="ipv4"/><address addr="B4:FB:E4:11:22:01" addrtype="mac" vendor="Ubiquiti"/>
+<hostnames><hostname name="fw-core.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="22"><state state="open"/><service name="ssh" product="OpenSSH" version="8.9"/></port>
+<port protocol="tcp" portid="443"><state state="open"/><service name="https" product="nginx" version="1.24.0"/></port>
+</ports>
+<os><osmatch name="Linux 5.4" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.10.2" addrtype="ipv4"/><address addr="B4:FB:E4:11:22:02" addrtype="mac" vendor="Ubiquiti"/>
+<hostnames><hostname name="sw-core.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="22"><state state="open"/><service name="ssh" product="Dropbear sshd" version="2020.81"/></port>
+<port protocol="tcp" portid="80"><state state="open"/><service name="http" product="" version=""/></port>
+</ports>
+<os><osmatch name="Linux 4.19" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.10.10" addrtype="ipv4"/><address addr="00:50:56:AA:10:10" addrtype="mac" vendor="VMware"/>
+<hostnames><hostname name="srv-erp.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="22"><state state="open"/><service name="ssh" product="OpenSSH" version="8.9p1"/></port>
+<port protocol="tcp" portid="443"><state state="open"/><service name="https" product="nginx" version="1.24.0"/></port>
+<port protocol="tcp" portid="5432"><state state="open"/><service name="postgresql" product="PostgreSQL DB" version="14.9"/></port>
+</ports>
+<os><osmatch name="Ubuntu 22.04" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.10.11" addrtype="ipv4"/><address addr="00:50:56:AA:10:11" addrtype="mac" vendor="VMware"/>
+<hostnames><hostname name="srv-backup.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="22"><state state="open"/><service name="ssh" product="OpenSSH" version="9.2p1"/></port>
+<port protocol="tcp" portid="873"><state state="open"/><service name="rsync" product="" version=""/></port>
+</ports>
+<os><osmatch name="Debian 12" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.10.12" addrtype="ipv4"/><address addr="00:50:56:AA:10:12" addrtype="mac" vendor="VMware"/>
+<hostnames><hostname name="srv-files.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="135"><state state="open"/><service name="msrpc" product="" version=""/></port>
+<port protocol="tcp" portid="445"><state state="open"/><service name="microsoft-ds" product="" version=""/></port>
+<port protocol="tcp" portid="3389"><state state="open"/><service name="ms-wbt-server" product="" version=""/></port>
+</ports>
+<os><osmatch name="Windows Server 2019" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.20.5" addrtype="ipv4"/><address addr="3C:52:82:5E:01:05" addrtype="mac" vendor="HP"/>
+<hostnames><hostname name="pc-uretim-01.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="445"><state state="open"/><service name="microsoft-ds" product="" version=""/></port>
+<port protocol="tcp" portid="3389"><state state="open"/><service name="ms-wbt-server" product="" version=""/></port>
+</ports>
+<os><osmatch name="Windows 10" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.20.6" addrtype="ipv4"/><address addr="3C:52:82:5E:01:06" addrtype="mac" vendor="HP"/>
+<hostnames><hostname name="pc-uretim-02.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="445"><state state="open"/><service name="microsoft-ds" product="" version=""/></port>
+</ports>
+<os><osmatch name="Windows 10" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.20.7" addrtype="ipv4"/><address addr="A4:BB:6D:7F:02:07" addrtype="mac" vendor="Dell"/>
+<hostnames><hostname name="pc-planlama.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="445"><state state="open"/><service name="microsoft-ds" product="" version=""/></port>
+</ports>
+<os><osmatch name="Windows 11" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.20.30" addrtype="ipv4"/><address addr="00:1B:A9:44:55:30" addrtype="mac" vendor="Brother"/>
+<hostnames><hostname name="yazici-uretim.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="80"><state state="open"/><service name="http" product="Brother HL-L2350DW http config" version=""/></port>
+<port protocol="tcp" portid="9100"><state state="open"/><service name="jetdirect" product="" version=""/></port>
+<port protocol="tcp" portid="23"><state state="open"/><service name="telnet" product="" version=""/></port>
+</ports>
+</host>
+<host><status state="up"/><address addr="10.20.30.10" addrtype="ipv4"/><address addr="EC:71:DB:90:30:10" addrtype="mac" vendor="Hikvision"/>
+<hostnames><hostname name="kamera-01.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="80"><state state="open"/><service name="http" product="Hikvision camera httpd" version=""/></port>
+<port protocol="tcp" portid="554"><state state="open"/><service name="rtsp" product="" version=""/></port>
+<port protocol="tcp" portid="8000"><state state="open"/><service name="http-alt" product="" version=""/></port>
+</ports>
+<os><osmatch name="Linux 3.10" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.30.11" addrtype="ipv4"/><address addr="EC:71:DB:90:30:11" addrtype="mac" vendor="Hikvision"/>
+<hostnames><hostname name="kamera-02.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="80"><state state="open"/><service name="http" product="Hikvision camera httpd" version=""/></port>
+<port protocol="tcp" portid="554"><state state="open"/><service name="rtsp" product="" version=""/></port>
+</ports>
+<os><osmatch name="Linux 3.10" accuracy="95"/></os>
+</host>
+<host><status state="up"/><address addr="10.20.30.20" addrtype="ipv4"/><address addr="24:5E:BE:12:30:20" addrtype="mac" vendor="QNAP"/>
+<hostnames><hostname name="nas-arsiv.lan" type="PTR"/></hostnames><ports>
+<port protocol="tcp" portid="22"><state state="open"/><service name="ssh" product="OpenSSH" version="7.9"/></port>
+<port protocol="tcp" portid="443"><state state="open"/><service name="https" product="QNAP NAS httpd" version=""/></port>
+<port protocol="tcp" portid="445"><state state="open"/><service name="microsoft-ds" product="" version=""/></port>
+<port protocol="tcp" portid="8080"><state state="open"/><service name="http-proxy" product="" version=""/></port>
+</ports>
+<os><osmatch name="Linux 5.10" accuracy="95"/></os>
+</host>
+</nmaprun>
