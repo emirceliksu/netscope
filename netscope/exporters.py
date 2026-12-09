@@ -5,6 +5,7 @@ import csv
 import io
 import json
 import socket
+import zlib
 from datetime import datetime, timezone
 
 from . import __version__
@@ -29,7 +30,7 @@ def to_sarif(findings: list[Finding]) -> str:
     rules: dict[str, dict] = {}
     results = []
     for f in findings:
-        rid = f.cve or f"{f.category}/{abs(hash(f.message.split(':')[0])) % 10000:04d}"
+        rid = f.cve or f"{f.category}/{zlib.crc32(f.message.split(':')[0].encode()) % 10000:04d}"
         rules.setdefault(rid, {"id": rid, "shortDescription": {"text": f.message}, "properties": {"tags": [t[0] for t in techniques(f)]}})
         results.append({
             "ruleId": rid, "level": SARIF_LEVEL[f.severity], "message": {"text": f.message},
