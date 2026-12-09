@@ -29,3 +29,24 @@ class AttackTests(unittest.TestCase):
         m = attack.matrix([f, Finding("a", "", 0, "critical", "ARP sahteciliği şüphesi")])
         self.assertIn("Discovery", m)
         self.assertIn("Credential Access", m)
+
+
+class FallbackTests(unittest.TestCase):
+    def test_kev_falls_back_when_first_source_fails(self):
+        calls = []
+
+        def fake_get(url, timeout=20):
+            calls.append(url)
+            if len(calls) == 1:
+                raise OSError("HTTP Error 403")
+            return {"vulnerabilities": [{"cveID": "CVE-1"}]}
+
+        original, enrich._get = enrich._get, fake_get
+        try:
+            self.assertEqual(enrich._get_first(enrich.KEV_URLS)["vulnerabilities"][0]["cveID"], "CVE-1")
+            self.assertEqual(len(calls), 2)
+            enrich._get = lambda url, timeout=20: (_ for _ in ()).throw(OSError("kapalı"))
+            with self.assertRaises(RuntimeError):
+                enrich._get_first(enrich.KEV_URLS)
+        finally:
+            enrich._get = original

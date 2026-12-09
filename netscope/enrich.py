@@ -9,7 +9,10 @@ from pathlib import Path
 
 from .risk import Finding
 
-KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+KEV_URLS = (
+    "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+    "https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json",   # CISA'nın resmi yansısı
+)
 EPSS_URL = "https://api.first.org/data/v1/epss?cve="
 MAX_AGE = 24 * 3600
 
@@ -18,6 +21,17 @@ def _get(url: str, timeout: int = 20) -> dict:
     req = urllib.request.Request(url, headers={"User-Agent": "netscope"})
     with urllib.request.urlopen(req, timeout=timeout) as r:   # noqa: S310 (sabit https adresleri)
         return json.load(r)
+
+
+def _get_first(urls: tuple[str, ...]) -> dict:
+    """Adresleri sırayla dener; biri başarısız olursa (ör. 403) sonrakine geçer."""
+    last: Exception | None = None
+    for url in urls:
+        try:
+            return _get(url)
+        except (OSError, ValueError) as exc:
+            last = exc
+    raise RuntimeError(f"KEV listesi alınamadı: {last}")
 
 
 def _cached(cache: Path, loader):
@@ -31,7 +45,7 @@ def _cached(cache: Path, loader):
 
 def load_kev(path: str | None = None, cache_dir: str = "scans/cache") -> set[str]:
     """path verilirse yerel dosyadan (çevrimdışı), yoksa CISA'dan (24 saat önbellekli) okur."""
-    data = json.loads(Path(path).read_text(encoding="utf-8")) if path else _cached(Path(cache_dir) / "kev.json", lambda: _get(KEV_URL))
+    data = json.loads(Path(path).read_text(encoding="utf-8")) if path else _cached(Path(cache_dir) / "kev.json", lambda: _get_first(KEV_URLS))
     return {v["cveID"] for v in data.get("vulnerabilities", [])}
 
 
