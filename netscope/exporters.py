@@ -6,7 +6,7 @@ import io
 import json
 import socket
 import zlib
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from . import __version__
 from .attack import techniques
@@ -61,7 +61,7 @@ def to_cef(findings: list[Finding]) -> list[str]:
 def send_syslog(lines: list[str], target: str, proto: str = "udp", host_name: str = "netscope") -> int:
     """RFC 5424 sarmalıyla CEF satırlarını gönderir. target: 'host:port'."""
     host, _, port = target.rpartition(":")
-    ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    ts = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     msgs = [f"<134>1 {ts} {host_name} netscope - - - {line}" for line in lines]
     if proto == "tcp":
         with socket.create_connection((host, int(port)), timeout=5) as s:

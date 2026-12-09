@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from .model import Host, Port, Scan
 
@@ -18,7 +18,7 @@ def parse_xml(root: ET.Element) -> Scan:
     start = root.get("start")
     started, when = "", None
     if start and start.isdigit():
-        when = datetime.fromtimestamp(int(start), timezone.utc).replace(tzinfo=None)
+        when = datetime.fromtimestamp(int(start), UTC).replace(tzinfo=None)
         started = when.strftime("%Y-%m-%d %H:%M UTC")
     scan = Scan(started=started, when=when, command=root.get("args", ""))
 

@@ -86,7 +86,7 @@ def snapshots():
 
 def to_xml(hosts, date):
     import datetime
-    ts = int(datetime.datetime.strptime(date + " 14:40", "%Y-%m-%d %H:%M").replace(tzinfo=datetime.timezone.utc).timestamp())
+    ts = int(datetime.datetime.strptime(date + " 14:40", "%Y-%m-%d %H:%M").replace(tzinfo=datetime.UTC).timestamp())
     o = ['<?xml version="1.0"?>', f'<nmaprun scanner="nmap" args="nmap -sV -O --script vulners,ssl-cert,ssl-enum-ciphers,smb-security-mode,smb-vuln-ms17-010,ftp-anon 10.20.0.0/16" start="{ts}" version="7.95">']
     for h in hosts:
         o.append(f'<host><status state="up"/><address addr="{h["ip"]}" addrtype="ipv4"/><address addr="{h["mac"]}" addrtype="mac" vendor={q(h["vendor"])}/>')

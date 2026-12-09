@@ -4,7 +4,6 @@ from __future__ import annotations
 import re
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import datetime
 from html import escape
 from pathlib import Path
 
@@ -14,7 +13,7 @@ from .charts import COLOR, LABEL, SEV
 from .config import Config
 from .diff import Change, compare
 from .model import Scan
-from .risk import Finding, ORDER, assess, grade, score
+from .risk import ORDER, Finding, assess, grade, score
 from .style import CSS
 
 CATEGORY = {"exposure": "Maruziyet", "vulnerability": "Zafiyet", "config": "Yapılandırma", "tls": "TLS",
