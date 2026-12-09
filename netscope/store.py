@@ -70,6 +70,11 @@ class Store:
             raise KeyError(scan_id)
         return parse_string(row[0])
 
+    def iter_scans(self):
+        """Zaman sırasıyla (Row, Scan) çiftleri."""
+        for r in self.history():
+            yield r, self.load(r.id)
+
     def latest_two(self) -> tuple[Scan | None, Scan | None]:
         ids = [r[0] for r in self.db.execute("SELECT id FROM scans ORDER BY started DESC LIMIT 2")]
         if not ids:
