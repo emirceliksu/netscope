@@ -94,10 +94,10 @@
 </host>
 <host><status state="up"/><address addr="10.20.30.20" addrtype="ipv4"/><address addr="24:5E:BE:12:30:20" addrtype="mac" vendor="QNAP"/>
 <hostnames><hostname name="nas-arsiv.lan" type="PTR"/></hostnames><ports>
-<port protocol="tcp" portid="22"><state state="open"/><service name="ssh" product="OpenSSH" version="7.9"/>
-<script id="vulners" output="&#10;  cpe:/a:openbsd:openssh:7.9:&#10;&#9;CVE-2019-6111&#9;5.9&#9;https://vulners.com/cve/CVE-2019-6111&#10;&#9;CVE-2021-41617&#9;7.0&#9;https://vulners.com/cve/CVE-2021-41617"/>
-</port>
 <port protocol="tcp" portid="22"><state state="open"/><service name="ssh" product="OpenSSH" version="8.4p1"/>
+</port>
+<port protocol="tcp" portid="443"><state state="open"/><service name="https" product="QNAP NAS httpd" version=""/>
+<script id="ssl-enum-ciphers" output="&#10;  TLSv1.0:&#10;    ciphers:&#10;      TLS_RSA_WITH_AES_128_CBC_SHA (rsa 2048) - A&#10;    least strength: C&#10;  TLSv1.2:&#10;    least strength: A"/>
 </port>
 <port protocol="tcp" portid="445"><state state="open"/><service name="microsoft-ds" product="" version=""/>
 </port>

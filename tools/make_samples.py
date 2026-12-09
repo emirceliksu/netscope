@@ -78,7 +78,8 @@ def snapshots():
 
     s = [h for h in s if h["ip"] not in ("10.20.20.7", "10.20.30.11")]
     by("10.20.10.10", s)["ports"].append(P(9090, "zeus-admin", "Zeus admin console"))
-    by("10.20.30.20", s)["ports"][1] = P(22, "ssh", "OpenSSH", "8.4p1")
+    nas = by("10.20.30.20", s)
+    nas["ports"] = [P(22, "ssh", "OpenSSH", "8.4p1") if p[0] == 22 else p for p in nas["ports"]]
     out.append(("2025-12-01", copy.deepcopy(s)))
     return out
 
