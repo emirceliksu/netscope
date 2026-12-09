@@ -1,0 +1,6 @@
+.git
+scans
+report
+__pycache__
+*.pyc
+docs

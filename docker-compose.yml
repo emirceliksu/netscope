@@ -1,0 +1,18 @@
+# Canlı paneli başlatır:  docker compose up -d   →   http://127.0.0.1:8765/live.html
+# Not: panel yalnızca bu bilgisayardan erişilebilir (127.0.0.1 yayını). Taramalar konteynerin
+# ağ erişimiyle sınırlıdır; yerel ağı doğrudan görmek için `network_mode: host` kullanılabilir.
+services:
+  panel:
+    build:
+      context: .
+      args:
+        WITH_PDF: "0"
+    command: ["serve", "--host", "0.0.0.0", "--allow-remote", "--db", "/data/scans/netscope.db", "-o", "/data/report", "--target", "192.168.1.0/24"]
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - netscope-data:/data
+    restart: unless-stopped
+
+volumes:
+  netscope-data:
