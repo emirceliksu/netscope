@@ -18,6 +18,7 @@ PROFILES: dict[str, tuple[str, list[str], bool]] = {
     "quick": ("Sık kullanılan 100 port, servis sürümü", ["-F", "-sV", "-T4"], False),
     "standard": ("Servis sürümü ve işletim sistemi tahmini", ["-sV", "-O", "-T4"], True),
     "vuln": ("Standart + zafiyet ve yapılandırma betikleri", ["-sV", "-T4", "--script", VULN_SCRIPTS], False),
+    "defaults": ("Web arayüzlerinde varsayılan hesap denetimi (nmap http-default-accounts)", ["-sV", "-T4", "--script", "http-default-accounts"], False),
     "full": ("Tüm 65535 TCP portu", ["-p-", "-sV", "-T4"], False),
     "stealth": ("SYN taraması, yavaş ve düşük gürültülü", ["-sS", "-T2", "--max-retries", "1"], True),
     "udp": ("En sık 50 UDP port", ["-sU", "--top-ports", "50", "-T4"], True),
