@@ -60,8 +60,8 @@ def build(config_path: str, out_dir: str) -> list[SiteSummary]:
         f'<div class="grade" style="width:64px;height:64px;font-size:34px;border-radius:14px;background:{GRADE_COLOR[x.grade]}22;color:{GRADE_COLOR[x.grade]};border:2px solid {GRADE_COLOR[x.grade]}">{x.grade}</div></div>'
         f'<small>Risk {x.risk}/100 · {x.counts["critical"]} kritik · {x.counts["high"]} yüksek · tarama {escape(x.scanned)}</small></a>' for x in sums)
     bars = charts.hbar([(x.name, x.risk) for x in sorted(sums, key=lambda y: -y.risk)])
-    worst = sorted((f for x in sums for f in x.top if f.severity in ("critical", "high")), key=lambda f: ORDER[f.severity])[:10]
-    rows = "".join(f"<tr><td>{badge(f.severity)}</td><td>{escape(f.ip)}</td><td>{escape(f.message)}</td></tr>" for f in worst) or '<tr><td class="muted">Kritik bulgu yok.</td></tr>'
+    worst = sorted(((x.name, f) for x in sums for f in x.top if f.severity in ("critical", "high")), key=lambda t: ORDER[t[1].severity])[:10]
+    rows = "".join(f'<tr><td>{badge(f.severity)}</td><td>{escape(name)}<div class="ref">{escape(f.ip)}</div></td><td>{escape(f.message)}</td></tr>' for name, f in worst) or '<tr><td class="muted">Kritik bulgu yok.</td></tr>'
     total = {k: sum(x.counts[k] for x in sums) for k in ("critical", "high", "medium", "low")}
     kp = "".join(f'<div class="card"><span>{LABEL[k]}</span><b style="color:{COLOR[k]}">{v}</b></div>' for k, v in total.items())
     body = (f'<h1>{escape(org)} · Lokasyon özeti</h1><p class="sub">{len(sums)} lokasyon. Ayrıntı için karta tıklayın.</p>'

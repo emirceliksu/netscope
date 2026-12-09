@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 
 ADVICE: list[tuple[str, str]] = [
+    (r"segmentasyon ihlali|bölgesinde", "Bölgeler arası güvenlik duvarı/ACL kurallarını 'varsayılan reddet' ilkesiyle gözden geçirin; cihaz yanlış VLAN'daysa taşıyın."),
     (r"MS17-010", "KB4012212/KB4012215 yamasını uygulayın, SMBv1'i devre dışı bırakın, 445'i segmentle sınırlayın."),
     (r"SMB imzalama", "GPO ile 'Microsoft network server: Digitally sign communications (always)' ayarını etkinleştirin."),
     (r"Telnet", "Telnet'i kapatıp SSH kullanın; cihaz desteklemiyorsa yönetim VLAN'ına taşıyın."),
