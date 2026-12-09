@@ -77,7 +77,7 @@ def stacked_hosts(rows: list[tuple[str, str, dict[str, int]]]) -> str:
             f'<span style="width:{100 * counts.get(s, 0) / top:.1f}%;background:{COLOR[s]}" title="{LABEL[s]}: {counts.get(s, 0)}"></span>'
             for s in SEV if counts.get(s)
         )
-        o.append(f'<div class="stk"><a href="{escape(href)}">{escape(name)}</a><div class="stkbar">{segs}</div><b>{sum(counts.values()) if (counts := dict(counts)) else 0}</b></div>')
+        o.append(f'<div class="stk"><a href="{escape(href)}">{escape(name)}</a><div class="stkbar">{segs}</div><b>{sum(counts.values())}</b></div>')
     return "".join(o)
 
 
